@@ -6816,3 +6816,147 @@ Style: mix of photorealism and vibrant cartoon illustration, pop-art aesthetic, 
 ```
 
 ***
+
+<a name="case-368"></a>
+
+### 例 368：城市街拍写实人像（35mm 胶片风）
+
+**来源：** 作者新增
+
+**提示词：**
+
+```text
+35mm film street portrait of a young East Asian woman in her mid-20s, candid mid-motion shot on a busy urban sidewalk. She wears an oversized vintage band tee tucked loosely into wide-leg dark denim jeans, white low-top canvas sneakers, and a small crossbody bag. Her straight black hair falls naturally past her shoulders with a few strands blown across her face by wind. Expression: relaxed, slightly distracted, not posing for camera — caught in a natural moment.
+
+Lens: 35mm f/2.0, slight motion blur on background crowd, subject in sharp focus with soft edge falloff.
+Lighting: overcast afternoon diffused daylight, flat even illumination, no harsh shadows.
+Film emulation: Kodak Ultramax 400 — slightly elevated grain, warm mid-tones, muted greens, natural skin tones.
+Background: blurred Tokyo or Shanghai street, shop signs partially visible, pedestrians out of focus.
+Framing: 2/3 body shot, subject left-of-center, generous negative space to the right.
+Quality: photorealistic, high-resolution, natural skin texture with visible pores, no retouching, no smoothing.
+```
+
+***
+
+<a name="case-369"></a>
+
+### 例 369：室内窗光柔美写真
+
+**来源：** 作者新增
+
+**提示词：**
+
+```json
+{
+  "type": "Hyper-realistic indoor portrait",
+  "subject": {
+    "description": "young woman, mid-20s, East Asian, natural beauty",
+    "makeup": "minimal — light tinted moisturizer, brushed brows, tinted lip balm, no foundation",
+    "skin": "realistic skin texture, visible fine lines, subtle natural flush on cheeks, no smoothing",
+    "hair": "loose wavy shoulder-length dark brown hair, slightly tousled, natural volume",
+    "outfit": "soft cream ribbed knit cardigan over a white slip dress, relaxed, unstructured"
+  },
+  "pose": "sitting sideways on a wooden chair near a large window, legs drawn up, chin resting gently on one hand, gaze directed softly toward the light",
+  "setting": {
+    "location": "minimal apartment interior, white walls, wooden floor",
+    "props": "white linen curtains diffusing soft morning light, a small ceramic mug on the windowsill"
+  },
+  "lighting": {
+    "type": "natural window light, single large source from left",
+    "quality": "soft, diffused, gentle gradual shadow falloff across face",
+    "color_temp": "5500K daylight, slightly warm"
+  },
+  "camera": {
+    "lens": "85mm f/1.8",
+    "depth_of_field": "shallow, background gently blurred",
+    "style": "intimate editorial portrait"
+  },
+  "color_grade": "clean, soft, slightly lifted shadows, muted warm tones, Fuji 400H emulation",
+  "quality": "8K, ultra-realistic, no AI smoothing, authentic skin detail, fine hair strands visible"
+}
+```
+
+***
+
+<a name="case-370"></a>
+
+### 例 370：户外黄金时刻男性人像
+
+**来源：** 作者新增
+
+**提示词：**
+
+```text
+Cinematic golden hour portrait of a man in his early 30s, standing in an open field. He has short dark hair with natural texture, a few days of stubble, tan skin with realistic imperfections — slight sun damage, visible pores, natural weathering. His expression is calm and contemplative, gaze angled slightly off-camera into the distance.
+
+Outfit: simple white linen shirt, top two buttons undone, sleeves rolled to elbows, light khaki trousers. No accessories.
+
+Lighting: strong low-angle golden hour backlight creating a warm rim glow around his hair and shoulders, soft fill light from a reflective sky, long shadow falling forward. Color temperature 3200K warm amber.
+
+Camera: Sony A7R V, 85mm f/1.4, shallow depth of field. Background: blurred tall dry grass in warm gold and orange tones, faint sun flare in upper corner.
+
+Framing: chest-up portrait, slightly low angle for dignity and scale.
+
+Style: editorial menswear photography, high-end fashion campaign aesthetic — clean, confident, natural.
+Quality: photorealistic, 8K detail, natural grain, no retouching, real skin texture.
+```
+
+***
+
+<a name="case-371"></a>
+
+### 例 371：闺蜜双人街头写实照
+
+**来源：** 作者新增
+
+**提示词：**
+
+```json
+{
+  "type": "Candid street portrait — two women",
+  "subjects": {
+    "consistency": "two distinct individuals, both consistently rendered across their full appearance",
+    "person_A": "tall woman, late 20s, East Asian, short bob haircut dyed chestnut brown, wearing a black oversized blazer over a white crop top and straight-leg jeans",
+    "person_B": "slightly shorter woman, late 20s, East Asian, long straight black hair with curtain bangs, wearing a floral midi skirt and tucked beige t-shirt"
+  },
+  "interaction": "both laughing naturally together — person A has her arm loosely around person B's shoulder, both slightly turned toward each other, caught mid-laugh, genuine unposed moment",
+  "setting": {
+    "location": "quiet tree-lined street in Seoul or Chengdu, late afternoon",
+    "background": "soft blurred storefronts, potted plants, warm light spilling from a nearby café window"
+  },
+  "lighting": "golden late-afternoon sun from the side, warm and flattering, light catching hair strands",
+  "camera": {
+    "lens": "50mm f/1.8",
+    "style": "documentary street photography, handheld slight imperfection",
+    "framing": "3/4 body, subjects centered with slight negative space"
+  },
+  "quality": "photorealistic, natural skin texture on both subjects, no retouching, Kodak Portra 400 film emulation, subtle grain"
+}
+```
+
+***
+
+<a name="case-372"></a>
+
+### 例 372：复古棚拍证件风肖像四宫格
+
+**来源：** 作者新增
+
+**提示词：**
+
+```text
+A 2x2 grid of four studio portrait photographs of the same person — a young woman in her mid-20s with defined cheekbones, natural brows, and short textured black hair. All four panels maintain 100% consistent facial identity, proportions, and hair across every frame.
+
+Panel 1 (top-left): neutral expression, direct eye contact, plain white studio backdrop, soft diffused overhead lighting, ID-photo style framing — head and shoulders only.
+
+Panel 2 (top-right): slight genuine smile, warm terracotta background, short depth of field, film portrait style, Kodak Portra color grading.
+
+Panel 3 (bottom-left): serious expression, black and white conversion, dramatic side lighting (Rembrandt lighting), deep shadow on one side of face, high contrast editorial style.
+
+Panel 4 (bottom-right): relaxed candid expression, looking slightly off-camera, blurred warm bokeh background, 85mm f/1.4, natural window light, editorial magazine style.
+
+Style across all panels: photorealistic, high-resolution, natural skin texture, visible pores, no skin smoothing, professional photography quality.
+Grid: clean white border between panels, equal quadrant sizing, no labels or text.
+```
+
+***

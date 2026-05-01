@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://github.com/canghe/awesome-gpt-image-2"><img src="https://img.shields.io/github/stars/canghe/awesome-gpt-image-2?style=flat-square&color=rgb(25%2C%20121%2C%20255)" alt="Stars"></a>
   <a href="https://github.com/canghe/awesome-gpt-image-2"><img src="https://img.shields.io/github/forks/canghe/awesome-gpt-image-2?style=flat-square&color=green" alt="Forks"></a>
-  <a href="https://github.com/canghe/awesome-gpt-image-2"><img src="https://img.shields.io/badge/Cases-367-blueviolet?style=flat-square" alt="Cases"></a>
+  <a href="https://github.com/canghe/awesome-gpt-image-2"><img src="https://img.shields.io/badge/Cases-372-blueviolet?style=flat-square" alt="Cases"></a>
   <a href="https://github.com/canghe/awesome-gpt-image-2"><img src="https://img.shields.io/badge/100%25-Original_AI_Rewritten-green?style=flat-square" alt="Original"></a>
 </p>
 
@@ -28,7 +28,7 @@ GPT-Image2 全量开放后，AI 画图从“能不能出图”变成了“能不
 
 - [完整案例总览](docs/gallery.md)
 - [案例画廊 Part 1：例 1-165](docs/gallery-part-1.md)
-- [案例画廊 Part 2：例 166-367](docs/gallery-part-2.md)
+- [案例画廊 Part 2：例 166-372](docs/gallery-part-2.md)
 - [工业级提示词模板与防坑指南](docs/templates.md#section-templates)
 - [MIT License](LICENSE)
 - [完整声明页](docs/disclaimer.md#section-disclaimer)
@@ -41,7 +41,7 @@ GPT-Image2 全量开放后，AI 画图从“能不能出图”变成了“能不
 - 商品与电商：22
 - 品牌与标志：19
 - 建筑与空间：25
-- 摄影与写实：31
+- 摄影与写实：36
 - 插画与艺术：24
 - 人物与角色：12
 - 场景与叙事：7
@@ -143,6 +143,11 @@ GPT-Image2 全量开放后，AI 画图从“能不能出图”变成了“能不
 - [例 365：科学家收藏级玩具发布板](docs/gallery-part-2.md#case-365)
 - [例 366：咖啡馆写实照片与 2D 涂鸦叠加](docs/gallery-part-2.md#case-366)
 - [例 367：VELORA 奢华香水广告海报](docs/gallery-part-2.md#case-367)
+- [例 368：城市街拍写实人像（35mm 胶片风）](docs/gallery-part-2.md#case-368)
+- [例 369：室内窗光柔美写真](docs/gallery-part-2.md#case-369)
+- [例 370：户外黄金时刻男性人像](docs/gallery-part-2.md#case-370)
+- [例 371：闺蜜双人街头写实照](docs/gallery-part-2.md#case-371)
+- [例 372：复古棚拍证件风肖像四宫格](docs/gallery-part-2.md#case-372)
 
 #### 代表案例 1：月下美女直播画面
 
