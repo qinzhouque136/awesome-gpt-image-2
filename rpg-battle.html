@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>勇者斗恶龙 - 魔王决战</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    font-family: 'MS Gothic', 'Noto Sans SC', monospace;
+    overflow: hidden;
+  }
+
+  #game-container {
+    width: 640px;
+    height: 480px;
+    position: relative;
+    background: #1a1a2e;
+    border: 4px solid #4a4a8a;
+    box-shadow: 0 0 40px rgba(100, 100, 255, 0.4), inset 0 0 60px rgba(0,0,0,0.5);
+    overflow: hidden;
+  }
+
+  /* === BATTLE SCENE === */
+  #battle-scene {
+    width: 100%;
+    height: 280px;
+    position: relative;
+    background: linear-gradient(180deg, #0d0d1f 0%, #1a0a2e 40%, #2d1b4e 70%, #1a0a1a 100%);
+    overflow: hidden;
+  }
+
+  /* Stars */
+  .star {
+    position: absolute;
+    background: #fff;
+    border-radius: 50%;
+    animation: twinkle 2s infinite alternate;
+  }
+  @keyframes twinkle {
+    from { opacity: 0.3; }
+    to { opacity: 1; }
+  }
+
+  /* Ground */
+  #ground {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 60px;
+    background: linear-gradient(180deg, #3d1a5c 0%, #2a0a3a 50%, #1a0520 100%);
+    border-top: 3px solid #6a3a8a;
+  }
+
+  /* BOSS */
+  #boss-container {
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+    transition: all 0.1s;
+  }
+
+  #boss-sprite {
+    font-size: 100px;
+    line-height: 1;
+    filter: drop-shadow(0 0 20px rgba(200, 50, 50, 0.8));
+    animation: boss-float 3s ease-in-out infinite;
+    display: block;
+    cursor: default;
+    user-select: none;
+  }
+
+  @keyframes boss-float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-8px); }
+  }
+
+  .boss-attack-anim {
+    animation: boss-attack 0.4s ease-in-out !important;
+  }
+  @keyframes boss-attack {
+    0% { transform: translateX(0); }
+    25% { transform: translateX(30px) scale(1.1); }
+    75% { transform: translateX(-10px) scale(0.95); }
+    100% { transform: translateX(0) scale(1); }
+  }
+
+  .boss-hurt-anim {
+    animation: boss-hurt 0.5s ease-in-out !important;
+  }
+  @keyframes boss-hurt {
+    0%, 100% { filter: drop-shadow(0 0 20px rgba(200,50,50,0.8)); opacity: 1; }
+    25% { filter: drop-shadow(0 0 30px rgba(255,255,255,1)) brightness(3); opacity: 0.4; }
+    75% { filter: drop-shadow(0 0 20px rgba(255,50,50,1)); opacity: 0.7; }
+  }
+
+  .boss-dead-anim {
+    animation: boss-dead 1.5s ease-in-out forwards !important;
+  }
+  @keyframes boss-dead {
+    0% { opacity: 1; transform: translateY(0) scale(1); }
+    30% { transform: translateY(-20px) scale(1.2) rotate(-15deg); filter: drop-shadow(0 0 40px rgba(255,200,0,1)); }
+    60% { transform: translateY(20px) scale(0.8) rotate(30deg); opacity: 0.5; }
+    100% { transform: translateY(100px) scale(0) rotate(90deg); opacity: 0; }
+  }
+
+  #boss-hp-bar {
+    width: 160px;
+    height: 14px;
+    background: #300;
+    border: 2px solid #900;
+    border-radius: 7px;
+    margin: 6px auto 0;
+    overflow: hidden;
+    box-shadow: 0 0 8px rgba(255,0,0,0.4);
+  }
+  #boss-hp-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #ff2200, #ff6600, #ffaa00);
+    border-radius: 5px;
+    transition: width 0.5s ease;
+    box-shadow: 0 0 6px rgba(255,100,0,0.8);
+  }
+  #boss-name-label {
+    color: #ff8888;
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    text-shadow: 0 0 8px rgba(255,100,100,0.8);
+  }
+  #boss-hp-text {
+    color: #ffaaaa;
+    font-size: 11px;
+    margin-top: 2px;
+  }
+
+  /* HERO */
+  #hero-container {
+    position: absolute;
+    bottom: 55px;
+    right: 80px;
+    text-align: center;
+  }
+
+  #hero-sprite {
+    font-size: 64px;
+    line-height: 1;
+    filter: drop-shadow(0 0 10px rgba(100,200,255,0.6));
+    display: block;
+    animation: hero-idle 1.5s ease-in-out infinite;
+    user-select: none;
+  }
+
+  @keyframes hero-idle {
+    0%, 100% { transform: scaleY(1); }
+    50% { transform: scaleY(0.97) translateY(2px); }
+  }
+
+  .hero-attack-anim {
+    animation: hero-attack 0.5s ease-in-out forwards !important;
+  }
+  @keyframes hero-attack {
+    0% { transform: translateX(0); }
+    40% { transform: translateX(-80px) scale(1.1); }
+    70% { transform: translateX(-60px) scale(1.05); }
+    100% { transform: translateX(0) scale(1); }
+  }
+
+  .hero-hurt-anim {
+    animation: hero-hurt 0.6s ease-in-out !important;
+  }
+  @keyframes hero-hurt {
+    0%, 100% { filter: drop-shadow(0 0 10px rgba(100,200,255,0.6)); }
+    30% { filter: drop-shadow(0 0 20px rgba(255,50,50,1)) brightness(2); transform: translateX(15px); }
+    60% { transform: translateX(-5px); opacity: 0.7; }
+  }
+
+  .hero-dead-anim {
+    animation: hero-dead 1s ease-in-out forwards !important;
+  }
+  @keyframes hero-dead {
+    0% { opacity: 1; transform: rotate(0); }
+    100% { opacity: 0.2; transform: rotate(90deg) translateX(30px); }
+  }
+
+  .hero-magic-anim {
+    animation: hero-magic 0.7s ease-in-out forwards !important;
+  }
+  @keyframes hero-magic {
+    0% { transform: scale(1); filter: drop-shadow(0 0 10px rgba(100,200,255,0.6)); }
+    40% { transform: scale(1.2); filter: drop-shadow(0 0 30px rgba(100,100,255,1)) brightness(1.5); }
+    70% { transform: scale(1.1); filter: drop-shadow(0 0 20px rgba(200,100,255,1)); }
+    100% { transform: scale(1); filter: drop-shadow(0 0 10px rgba(100,200,255,0.6)); }
+  }
+
+  /* === EFFECT CANVAS === */
+  #effect-canvas {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 280px;
+    pointer-events: none;
+  }
+
+  /* Damage floaters */
+  .damage-float {
+    position: absolute;
+    font-size: 22px;
+    font-weight: bold;
+    pointer-events: none;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+    animation: damage-rise 1.2s ease-out forwards;
+    z-index: 10;
+  }
+  @keyframes damage-rise {
+    0% { transform: translateY(0) scale(0.5); opacity: 1; }
+    30% { transform: translateY(-30px) scale(1.2); opacity: 1; }
+    100% { transform: translateY(-70px) scale(1); opacity: 0; }
+  }
+  .damage-enemy { color: #ffffa0; }
+  .damage-hero { color: #ff6060; }
+  .damage-heal { color: #60ff60; }
+  .damage-miss { color: #aaaaaa; font-size: 16px; }
+  .damage-critical { color: #ffdd00; font-size: 28px; text-shadow: 0 0 10px rgba(255,220,0,0.8); }
+
+  /* === UI PANEL === */
+  #ui-panel {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 200px;
+    background: #0a0a1e;
+    border-top: 3px solid #4a4a8a;
+  }
+
+  /* Message box */
+  #message-box {
+    width: 100%;
+    height: 80px;
+    background: linear-gradient(180deg, #0e0e28 0%, #080818 100%);
+    border-bottom: 2px solid #2a2a5a;
+    padding: 10px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #message-text {
+    color: #e8e8ff;
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 48px;
+  }
+
+  #message-cursor {
+    display: inline-block;
+    width: 10px;
+    height: 14px;
+    background: #e8e8ff;
+    animation: blink 0.7s infinite;
+    vertical-align: middle;
+    margin-left: 2px;
+  }
+  @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+
+  /* Status bar */
+  #status-bar {
+    display: flex;
+    align-items: center;
+    padding: 6px 16px;
+    background: #060616;
+    border-bottom: 2px solid #2a2a5a;
+    gap: 20px;
+  }
+
+  .stat-group { display: flex; align-items: center; gap: 6px; }
+  .stat-label { color: #8888cc; font-size: 12px; }
+  .stat-value { color: #e8e8ff; font-size: 13px; font-weight: bold; }
+
+  #hero-hp-bar {
+    width: 100px;
+    height: 10px;
+    background: #200;
+    border: 1px solid #600;
+    border-radius: 5px;
+    overflow: hidden;
+  }
+  #hero-hp-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #00cc44, #88ff44);
+    border-radius: 4px;
+    transition: width 0.5s ease;
+  }
+
+  #hero-mp-bar {
+    width: 80px;
+    height: 10px;
+    background: #002;
+    border: 1px solid #006;
+    border-radius: 5px;
+    overflow: hidden;
+  }
+  #hero-mp-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #0044cc, #4488ff);
+    border-radius: 4px;
+    transition: width 0.5s ease;
+  }
+
+  .hp-low #hero-hp-fill {
+    background: linear-gradient(90deg, #ff2200, #ff8800) !important;
+    animation: hp-pulse 0.5s infinite alternate;
+  }
+  @keyframes hp-pulse { from { opacity: 0.7; } to { opacity: 1; } }
+
+  /* Command menu */
+  #command-menu {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    padding: 8px 16px;
+  }
+
+  .cmd-btn {
+    background: linear-gradient(180deg, #1a1a4a 0%, #0d0d2e 100%);
+    border: 2px solid #4a4a8a;
+    color: #c8c8ff;
+    font-size: 14px;
+    font-family: inherit;
+    padding: 8px 4px;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.15s;
+    text-shadow: 0 0 6px rgba(150,150,255,0.5);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cmd-btn:hover:not(:disabled) {
+    background: linear-gradient(180deg, #2a2a6a 0%, #1a1a4a 100%);
+    border-color: #8888cc;
+    color: #ffffff;
+    box-shadow: 0 0 12px rgba(100,100,255,0.5);
+    transform: translateY(-1px);
+  }
+
+  .cmd-btn:active:not(:disabled) {
+    transform: translateY(1px);
+    box-shadow: none;
+  }
+
+  .cmd-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .cmd-btn .btn-icon { font-size: 18px; display: block; }
+  .cmd-btn .btn-label { font-size: 11px; display: block; margin-top: 2px; }
+  .cmd-btn .btn-cost { font-size: 10px; color: #8888ff; display: block; }
+
+  /* === OVERLAY SCREENS === */
+  .overlay {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s;
+  }
+
+  .overlay.active {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  #victory-screen {
+    background: radial-gradient(ellipse at center, rgba(80,60,0,0.95) 0%, rgba(20,15,0,0.98) 100%);
+  }
+
+  #victory-screen h1 {
+    color: #ffd700;
+    font-size: 36px;
+    text-shadow: 0 0 20px rgba(255,215,0,0.8), 0 0 40px rgba(255,180,0,0.5);
+    animation: victory-glow 1s ease-in-out infinite alternate;
+    letter-spacing: 4px;
+    margin-bottom: 10px;
+  }
+  @keyframes victory-glow {
+    from { text-shadow: 0 0 20px rgba(255,215,0,0.8); }
+    to { text-shadow: 0 0 40px rgba(255,215,0,1), 0 0 60px rgba(255,180,0,0.8); }
+  }
+
+  #game-over-screen {
+    background: radial-gradient(ellipse at center, rgba(40,0,0,0.97) 0%, rgba(0,0,0,0.99) 100%);
+  }
+
+  #game-over-screen h1 {
+    color: #cc0000;
+    font-size: 40px;
+    letter-spacing: 6px;
+    text-shadow: 0 0 20px rgba(200,0,0,0.8);
+    animation: gameover-pulse 1.5s ease-in-out infinite alternate;
+  }
+  @keyframes gameover-pulse {
+    from { opacity: 0.7; text-shadow: 0 0 10px rgba(200,0,0,0.5); }
+    to { opacity: 1; text-shadow: 0 0 30px rgba(255,0,0,1); }
+  }
+
+  .overlay-sub {
+    color: #aaaaaa;
+    font-size: 14px;
+    margin-top: 16px;
+    letter-spacing: 2px;
+  }
+
+  .overlay-btn {
+    margin-top: 24px;
+    padding: 10px 30px;
+    background: linear-gradient(180deg, #2a2a6a, #1a1a4a);
+    border: 2px solid #6666aa;
+    color: #ffffff;
+    font-size: 15px;
+    font-family: inherit;
+    cursor: pointer;
+    border-radius: 4px;
+    letter-spacing: 2px;
+    transition: all 0.2s;
+  }
+  .overlay-btn:hover {
+    background: linear-gradient(180deg, #4a4a9a, #2a2a6a);
+    box-shadow: 0 0 16px rgba(100,100,255,0.6);
+  }
+
+  .reward-text {
+    color: #ffdd88;
+    font-size: 14px;
+    margin-top: 8px;
+    text-align: center;
+    line-height: 1.8;
+  }
+
+  /* Particle canvas for effects */
+  #particle-canvas {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 280px;
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  /* Turn indicator */
+  #turn-indicator {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    color: #8888cc;
+    font-size: 11px;
+    letter-spacing: 1px;
+  }
+
+  #turn-count {
+    color: #aaaaff;
+    font-weight: bold;
+  }
+</style>
+</head>
+<body>
+<div id="game-container">
+
+  <!-- Battle Scene -->
+  <div id="battle-scene">
+    <canvas id="particle-canvas"></canvas>
+    <div id="ground"></div>
+
+    <!-- Boss -->
+    <div id="boss-container">
+      <div id="boss-name-label">★ 魔王 · 暗黑龙帝 ★</div>
+      <span id="boss-sprite">🐉</span>
+      <div id="boss-hp-bar"><div id="boss-hp-fill" style="width:100%"></div></div>
+      <div id="boss-hp-text">HP: <span id="boss-hp-cur">1200</span> / 1200</div>
+    </div>
+
+    <!-- Hero -->
+    <div id="hero-container">
+      <span id="hero-sprite">🧙</span>
+    </div>
+
+    <div id="turn-indicator">第 <span id="turn-count">1</span> 回合</div>
+  </div>
+
+  <!-- UI Panel -->
+  <div id="ui-panel">
+    <div id="message-box">
+      <div id="message-text"></div>
+    </div>
+
+    <div id="status-bar">
+      <div class="stat-group">
+        <span class="stat-label">勇者</span>
+        <span class="stat-value" id="hero-name-stat">阿尔斯</span>
+      </div>
+      <div class="stat-group">
+        <span class="stat-label">HP</span>
+        <div id="hero-hp-bar"><div id="hero-hp-fill" style="width:100%"></div></div>
+        <span class="stat-value"><span id="hero-hp-cur">350</span>/350</span>
+      </div>
+      <div class="stat-group">
+        <span class="stat-label">MP</span>
+        <div id="hero-mp-bar"><div id="hero-mp-fill" style="width:100%"></div></div>
+        <span class="stat-value"><span id="hero-mp-cur">80</span>/80</span>
+      </div>
+      <div class="stat-group" style="margin-left:auto">
+        <span class="stat-label">LV</span>
+        <span class="stat-value">42</span>
+      </div>
+    </div>
+
+    <div id="command-menu">
+      <button class="cmd-btn" id="btn-attack" onclick="heroAction('attack')">
+        <span class="btn-icon">⚔️</span>
+        <span class="btn-label">攻击</span>
+        <span class="btn-cost">&nbsp;</span>
+      </button>
+      <button class="cmd-btn" id="btn-magic" onclick="heroAction('magic')">
+        <span class="btn-icon">✨</span>
+        <span class="btn-label">魔法</span>
+        <span class="btn-cost">MP 20</span>
+      </button>
+      <button class="cmd-btn" id="btn-heal" onclick="heroAction('heal')">
+        <span class="btn-icon">💊</span>
+        <span class="btn-label">回复</span>
+        <span class="btn-cost">MP 15</span>
+      </button>
+      <button class="cmd-btn" id="btn-item" onclick="heroAction('item')">
+        <span class="btn-icon">🧪</span>
+        <span class="btn-label">道具</span>
+        <span class="btn-cost">x<span id="item-count">3</span></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Victory Screen -->
+  <div class="overlay" id="victory-screen">
+    <div style="font-size:60px; animation: victory-glow 1s infinite alternate;">🏆</div>
+    <h1>胜利！</h1>
+    <div class="reward-text">
+      魔王已被击败！<br>
+      获得经验值 <span style="color:#ffd700">8800 EXP</span><br>
+      获得金币 <span style="color:#ffd700">5000 G</span><br>
+      获得道具「<span style="color:#ff88ff">魔王之魂</span>」
+    </div>
+    <button class="overlay-btn" onclick="restartGame()">🔄 再战一次</button>
+  </div>
+
+  <!-- Game Over Screen -->
+  <div class="overlay" id="game-over-screen">
+    <div style="font-size:50px">💀</div>
+    <h1>GAME OVER</h1>
+    <div class="overlay-sub">勇者倒下了……</div>
+    <button class="overlay-btn" onclick="restartGame()">🔄 重新挑战</button>
+  </div>
+
+</div>
+
+<script>
+// ==================== GAME STATE ====================
+const HERO_MAX_HP = 350;
+const HERO_MAX_MP = 80;
+const BOSS_MAX_HP = 1200;
+const ITEM_COUNT_INIT = 3;
+
+let state = {};
+
+function initState() {
+  state = {
+    heroHP: HERO_MAX_HP,
+    heroMP: HERO_MAX_MP,
+    bossHP: BOSS_MAX_HP,
+    itemCount: ITEM_COUNT_INIT,
+    turn: 1,
+    busy: false,
+    bossPhase: 1, // 1 = normal, 2 = enraged (<40% hp), 3 = dying (<15%)
+    bossEnrageShown: false,
+    bossFinalShown: false,
+    consecutivePlayerHits: 0,
+  };
+}
+
+// ==================== STARS ====================
+function createStars() {
+  const scene = document.getElementById('battle-scene');
+  for (let i = 0; i < 60; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2.5 + 0.5;
+    s.style.cssText = `
+      width:${size}px; height:${size}px;
+      left:${Math.random()*100}%;
+      top:${Math.random()*65}%;
+      animation-delay:${Math.random()*3}s;
+      animation-duration:${1.5+Math.random()*2}s;
+    `;
+    scene.appendChild(s);
+  }
+}
+
+// ==================== PARTICLE SYSTEM ====================
+const pCanvas = document.getElementById('particle-canvas');
+const pCtx = pCanvas.getContext('2d');
+pCanvas.width = 640;
+pCanvas.height = 280;
+let particles = [];
+
+function addParticles(x, y, count, colorFn, opts = {}) {
+  for (let i = 0; i < count; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = (opts.speed || 3) * (0.5 + Math.random());
+    particles.push({
+      x, y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed - (opts.upBias || 0),
+      life: 1,
+      decay: 0.03 + Math.random() * 0.04,
+      radius: (opts.radius || 4) * (0.5 + Math.random()),
+      color: colorFn(),
+      glow: opts.glow || false,
+    });
+  }
+}
+
+function addSlashEffect(x, y) {
+  // Slash lines
+  for (let i = 0; i < 6; i++) {
+    const angle = (-0.4 + Math.random() * 0.8) + Math.PI;
+    const speed = 8 + Math.random() * 6;
+    particles.push({
+      x, y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      life: 1,
+      decay: 0.12,
+      radius: 2,
+      color: () => `rgba(255, 255, 200, `,
+      isSlash: true,
+      length: 20 + Math.random() * 20,
+      angle,
+    });
+  }
+  addParticles(x, y, 15, () => `rgba(255,${180+Math.floor(Math.random()*75)},50,`, { speed: 4, upBias: 1, radius: 3 });
+}
+
+function addMagicEffect(x, y) {
+  // Magic burst
+  for (let ring = 0; ring < 3; ring++) {
+    const delay = ring * 5;
+    for (let i = 0; i < 20; i++) {
+      const angle = (i / 20) * Math.PI * 2;
+      const speed = (2 + ring * 1.5);
+      setTimeout(() => {
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 1,
+          decay: 0.025,
+          radius: 3,
+          color: `rgba(${100+ring*50},${50+ring*100},255,`,
+          glow: true,
+        });
+      }, delay * 16);
+    }
+  }
+  addParticles(x, y, 20, () => `rgba(${Math.floor(Math.random()*100+155)},100,255,`, { speed: 5, radius: 4, glow: true });
+}
+
+function addHealEffect(x, y) {
+  for (let i = 0; i < 25; i++) {
+    particles.push({
+      x: x + (Math.random()-0.5)*30,
+      y: y + 20,
+      vx: (Math.random()-0.5) * 1.5,
+      vy: -(2 + Math.random() * 3),
+      life: 1,
+      decay: 0.02,
+      radius: 3 + Math.random()*3,
+      color: `rgba(${50+Math.floor(Math.random()*100)},255,${50+Math.floor(Math.random()*100)},`,
+      glow: true,
+    });
+  }
+}
+
+function addExplosionEffect(x, y) {
+  addParticles(x, y, 40, () => {
+    const r = Math.floor(Math.random()*255);
+    const g = Math.floor(Math.random()*200);
+    return `rgba(${r},${g},0,`;
+  }, { speed: 6, upBias: 2, radius: 5, glow: true });
+
+  for (let i = 0; i < 10; i++) {
+    particles.push({
+      x, y,
+      vx: (Math.random()-0.5)*10,
+      vy: -(3+Math.random()*5),
+      life: 1,
+      decay: 0.015,
+      radius: 8,
+      color: `rgba(255,100,0,`,
+      glow: true,
+    });
+  }
+}
+
+function addBossDeathEffect() {
+  const bossEl = document.getElementById('boss-sprite');
+  const rect = bossEl.getBoundingClientRect();
+  const containerRect = document.getElementById('game-container').getBoundingClientRect();
+  const x = rect.left - containerRect.left + rect.width/2;
+  const y = rect.top - containerRect.top + rect.height/2;
+
+  let frame = 0;
+  const interval = setInterval(() => {
+    addExplosionEffect(x + (Math.random()-0.5)*60, y + (Math.random()-0.5)*40);
+    addParticles(x, y, 10,
+      () => `rgba(${Math.floor(Math.random()*255)},${Math.floor(Math.random()*255)},0,`,
+      { speed: 8, radius: 6, glow: true });
+    frame++;
+    if (frame > 10) clearInterval(interval);
+  }, 120);
+}
+
+function tickParticles() {
+  pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+  particles = particles.filter(p => p.life > 0);
+
+  for (const p of particles) {
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += 0.1;
+    p.life -= p.decay;
+    if (p.life <= 0) continue;
+
+    pCtx.save();
+    if (p.glow) {
+      pCtx.shadowBlur = 12;
+      pCtx.shadowColor = typeof p.color === 'function' ? p.color() + '0.8)' : p.color + '0.8)';
+    }
+
+    const colorStr = typeof p.color === 'function' ? p.color() : p.color;
+    pCtx.globalAlpha = p.life;
+    pCtx.fillStyle = colorStr + p.life + ')';
+    pCtx.beginPath();
+    pCtx.arc(p.x, p.y, p.radius * p.life + 0.5, 0, Math.PI*2);
+    pCtx.fill();
+    pCtx.restore();
+  }
+
+  requestAnimationFrame(tickParticles);
+}
+
+// ==================== MESSAGE SYSTEM ====================
+let msgQueue = [];
+let typingInterval = null;
+
+function showMessage(text, instant = false) {
+  return new Promise(resolve => {
+    msgQueue.push({ text, instant, resolve });
+    if (msgQueue.length === 1) processNextMessage();
+  });
+}
+
+function processNextMessage() {
+  if (msgQueue.length === 0) return;
+  const { text, instant, resolve } = msgQueue[0];
+  const el = document.getElementById('message-text');
+
+  if (instant) {
+    el.innerHTML = text + '<span id="message-cursor"></span>';
+    setTimeout(() => {
+      msgQueue.shift();
+      resolve();
+      processNextMessage();
+    }, 600);
+    return;
+  }
+
+  el.innerHTML = '<span id="message-cursor"></span>';
+  let i = 0;
+  clearInterval(typingInterval);
+  typingInterval = setInterval(() => {
+    const cursor = document.getElementById('message-cursor');
+    if (!cursor) { clearInterval(typingInterval); return; }
+    cursor.insertAdjacentText('beforebegin', text[i] || '');
+    i++;
+    if (i >= text.length) {
+      clearInterval(typingInterval);
+      setTimeout(() => {
+        msgQueue.shift();
+        resolve();
+        processNextMessage();
+      }, 800);
+    }
+  }, 35);
+}
+
+// ==================== DAMAGE FLOATERS ====================
+function spawnFloater(text, x, y, type) {
+  const el = document.createElement('div');
+  el.className = `damage-float damage-${type}`;
+  el.textContent = text;
+  el.style.left = `${x}px`;
+  el.style.top = `${y}px`;
+  document.getElementById('game-container').appendChild(el);
+  setTimeout(() => el.remove(), 1300);
+}
+
+function getBossPos() {
+  return { x: 280, y: 90 };
+}
+
+function getHeroPos() {
+  return { x: 490, y: 180 };
+}
+
+// ==================== ANIMATIONS ====================
+function animate(el, className, duration) {
+  return new Promise(resolve => {
+    el.style.animation = 'none';
+    el.offsetHeight; // reflow
+    el.style.animation = '';
+    el.classList.add(className);
+    setTimeout(() => {
+      el.classList.remove(className);
+      resolve();
+    }, duration);
+  });
+}
+
+// ==================== BOSS AI ====================
+const bossAttacks = [
+  {
+    name: '暗黑爪击',
+    dmg: () => roll(45, 70),
+    msg: (d) => `魔王发动了【暗黑爪击】！\n勇者受到了 ${d} 点伤害！`,
+    type: 'slash',
+  },
+  {
+    name: '黑暗火焰',
+    dmg: () => roll(60, 90),
+    msg: (d) => `魔王释放了【黑暗火焰】！\n勇者受到了 ${d} 点火焰伤害！`,
+    type: 'magic',
+  },
+  {
+    name: '恐惧咆哮',
+    dmg: () => 0,
+    msg: () => `魔王发出震天的【恐惧咆哮】！\n勇者的攻击力下降了！`,
+    type: 'roar',
+    effect: () => { },
+  },
+  {
+    name: '黑暗之刃',
+    dmg: () => roll(80, 110),
+    msg: (d) => `魔王挥出【黑暗之刃】！\n勇者受到了 ${d} 点伤害！`,
+    type: 'slash',
+    phase2: true,
+  },
+  {
+    name: '灭世黑暗炮',
+    dmg: () => roll(100, 140),
+    msg: (d) => `魔王蓄力释放【灭世黑暗炮】！！\n勇者受到了 ${d} 点黑暗伤害！`,
+    type: 'magic',
+    phase2: true,
+  },
+  {
+    name: '终焉之息',
+    dmg: () => roll(130, 160),
+    msg: (d) => `魔王爆发出【终焉之息】！！！\n勇者受到了 ${d} 点毁灭性伤害！`,
+    type: 'magic',
+    phase3: true,
+  },
+];
+
+function roll(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function getBossAttack() {
+  const phase = state.bossPhase;
+  let pool = bossAttacks.filter(a => {
+    if (a.phase3 && phase < 3) return false;
+    if (a.phase2 && phase < 2) return false;
+    return true;
+  });
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+function updateBossPhase() {
+  const ratio = state.bossHP / BOSS_MAX_HP;
+  if (ratio <= 0.15 && state.bossPhase < 3) {
+    state.bossPhase = 3;
+  } else if (ratio <= 0.4 && state.bossPhase < 2) {
+    state.bossPhase = 2;
+  }
+}
+
+// ==================== UI UPDATES ====================
+function updateHUD() {
+  // Boss HP
+  const bossRatio = Math.max(0, state.bossHP / BOSS_MAX_HP);
+  document.getElementById('boss-hp-fill').style.width = `${bossRatio * 100}%`;
+  document.getElementById('boss-hp-cur').textContent = Math.max(0, state.bossHP);
+
+  // Hero HP
+  const heroRatio = Math.max(0, state.heroHP / HERO_MAX_HP);
+  document.getElementById('hero-hp-fill').style.width = `${heroRatio * 100}%`;
+  document.getElementById('hero-hp-cur').textContent = Math.max(0, state.heroHP);
+
+  // Hero MP
+  const mpRatio = Math.max(0, state.heroMP / HERO_MAX_MP);
+  document.getElementById('hero-mp-fill').style.width = `${mpRatio * 100}%`;
+  document.getElementById('hero-mp-cur').textContent = state.heroMP;
+
+  // Item count
+  document.getElementById('item-count').textContent = state.itemCount;
+
+  // Turn
+  document.getElementById('turn-count').textContent = state.turn;
+
+  // Low HP warning
+  const bar = document.getElementById('status-bar');
+  if (state.heroHP / HERO_MAX_HP < 0.25) {
+    bar.classList.add('hp-low');
+  } else {
+    bar.classList.remove('hp-low');
+  }
+
+  // Disable buttons if not enough MP
+  document.getElementById('btn-magic').disabled = state.heroMP < 20;
+  document.getElementById('btn-heal').disabled = state.heroMP < 15;
+  document.getElementById('btn-item').disabled = state.itemCount <= 0;
+}
+
+function setButtonsEnabled(enabled) {
+  ['btn-attack', 'btn-magic', 'btn-heal', 'btn-item'].forEach(id => {
+    const btn = document.getElementById(id);
+    if (!enabled) {
+      btn.disabled = true;
+    } else {
+      btn.disabled = false;
+      updateHUD(); // re-check MP/item conditions
+    }
+  });
+}
+
+// ==================== HERO ACTIONS ====================
+async function heroAction(action) {
+  if (state.busy) return;
+  state.busy = true;
+  setButtonsEnabled(false);
+
+  const heroEl = document.getElementById('hero-sprite');
+  const bossEl = document.getElementById('boss-sprite');
+  const bossPos = getBossPos();
+  const heroPos = getHeroPos();
+
+  if (action === 'attack') {
+    await animate(heroEl, 'hero-attack-anim', 500);
+
+    const isCrit = Math.random() < 0.1;
+    let dmg = roll(55, 80);
+    if (isCrit) dmg = Math.floor(dmg * 1.8);
+
+    addSlashEffect(bossPos.x, bossPos.y);
+    await animate(bossEl, 'boss-hurt-anim', 500);
+
+    state.bossHP -= dmg;
+    updateHUD();
+
+    if (isCrit) {
+      spawnFloater(`💥 ${dmg}!!`, bossPos.x - 40, bossPos.y, 'critical');
+      await showMessage(`勇者挥出了剑！\n暴击！！对魔王造成了 ${dmg} 点伤害！`);
+    } else {
+      spawnFloater(`-${dmg}`, bossPos.x - 20, bossPos.y, 'enemy');
+      await showMessage(`勇者挥出了剑！\n对魔王造成了 ${dmg} 点伤害！`);
+    }
+    state.consecutivePlayerHits++;
+
+  } else if (action === 'magic') {
+    if (state.heroMP < 20) { state.busy = false; setButtonsEnabled(true); return; }
+    state.heroMP -= 20;
+    updateHUD();
+
+    await animate(heroEl, 'hero-magic-anim', 700);
+    addMagicEffect(bossPos.x, bossPos.y);
+    await animate(bossEl, 'boss-hurt-anim', 500);
+
+    const dmg = roll(100, 135);
+    state.bossHP -= dmg;
+    updateHUD();
+    spawnFloater(`✨ ${dmg}`, bossPos.x - 30, bossPos.y - 20, 'critical');
+    await showMessage(`勇者咏唱「冰焰连斩」！\n对魔王造成了 ${dmg} 点魔法伤害！`);
+    state.consecutivePlayerHits++;
+
+  } else if (action === 'heal') {
+    if (state.heroMP < 15) { state.busy = false; setButtonsEnabled(true); return; }
+    state.heroMP -= 15;
+
+    await animate(heroEl, 'hero-magic-anim', 700);
+    const healAmt = roll(80, 120);
+    addHealEffect(heroPos.x - 20, heroPos.y - 20);
+    state.heroHP = Math.min(HERO_MAX_HP, state.heroHP + healAmt);
+    updateHUD();
+    spawnFloater(`+${healAmt}`, heroPos.x - 30, heroPos.y - 30, 'heal');
+    await showMessage(`勇者咏唱「圣光治愈」！\n回复了 ${healAmt} 点HP！`);
+    state.consecutivePlayerHits = 0;
+
+  } else if (action === 'item') {
+    if (state.itemCount <= 0) { state.busy = false; setButtonsEnabled(true); return; }
+    state.itemCount--;
+    const healAmt = roll(150, 200);
+    addHealEffect(heroPos.x - 20, heroPos.y - 20);
+    state.heroHP = Math.min(HERO_MAX_HP, state.heroHP + healAmt);
+    updateHUD();
+    spawnFloater(`+${healAmt}`, heroPos.x - 30, heroPos.y - 30, 'heal');
+    await showMessage(`勇者使用了「高级回复药水」！\n回复了 ${healAmt} 点HP！`);
+    state.consecutivePlayerHits = 0;
+  }
+
+  // Check boss defeat
+  if (state.bossHP <= 0) {
+    await handleVictory();
+    return;
+  }
+
+  // Update boss phase
+  const prevPhase = state.bossPhase;
+  updateBossPhase();
+
+  if (state.bossPhase === 2 && !state.bossEnrageShown) {
+    state.bossEnrageShown = true;
+    document.getElementById('boss-sprite').textContent = '🐲';
+    await showMessage(`★ 魔王的HP跌破40%！\n『哼……你让朕动了真怒！黑暗，降临吧！』`);
+  }
+
+  if (state.bossPhase === 3 && !state.bossFinalShown) {
+    state.bossFinalShown = true;
+    document.getElementById('boss-sprite').textContent = '☠️';
+    await showMessage(`⚠ 魔王进入最终形态！！\n『不……可能……我乃不灭的存在！！』`);
+  }
+
+  // Boss turn
+  await bossTurn();
+}
+
+// ==================== BOSS TURN ====================
+async function bossTurn() {
+  const bossEl = document.getElementById('boss-sprite');
+  const heroEl = document.getElementById('hero-sprite');
+  const heroPos = getHeroPos();
+
+  // Small delay before boss acts
+  await new Promise(r => setTimeout(r, 400));
+
+  const atk = getBossAttack();
+  await animate(bossEl, 'boss-attack-anim', 400);
+
+  const dmg = atk.dmg();
+
+  if (atk.type === 'magic') {
+    addMagicEffect(heroPos.x - 20, heroPos.y - 20);
+  } else if (atk.type === 'slash') {
+    addSlashEffect(heroPos.x - 20, heroPos.y - 20);
+  } else {
+    addParticles(heroPos.x - 20, heroPos.y - 20, 15,
+      () => `rgba(180,0,255,`, { speed: 3 });
+  }
+
+  if (dmg > 0) {
+    await animate(heroEl, 'hero-hurt-anim', 600);
+    state.heroHP -= dmg;
+    state.heroHP = Math.max(0, state.heroHP);
+    updateHUD();
+    spawnFloater(`-${dmg}`, heroPos.x - 30, heroPos.y - 20, 'hero');
+  }
+
+  await showMessage(atk.msg(dmg));
+
+  state.turn++;
+  updateHUD();
+
+  // Check hero defeat
+  if (state.heroHP <= 0) {
+    await handleGameOver();
+    return;
+  }
+
+  state.busy = false;
+  setButtonsEnabled(true);
+}
+
+// ==================== VICTORY ====================
+async function handleVictory() {
+  state.bossHP = 0;
+  updateHUD();
+
+  addBossDeathEffect();
+  const bossEl = document.getElementById('boss-sprite');
+  await animate(bossEl, 'boss-dead-anim', 1500);
+
+  await showMessage(`魔王发出最后的悲鸣……倒下了！`);
+  await new Promise(r => setTimeout(r, 500));
+  await showMessage(`勇者打败了魔王！世界恢复了和平！`);
+
+  await new Promise(r => setTimeout(r, 800));
+  document.getElementById('victory-screen').classList.add('active');
+}
+
+// ==================== GAME OVER ====================
+async function handleGameOver() {
+  const heroEl = document.getElementById('hero-sprite');
+  await animate(heroEl, 'hero-dead-anim', 1000);
+  await showMessage(`勇者的力量耗尽了……\n倒在了黑暗之中……`);
+  await new Promise(r => setTimeout(r, 1000));
+  document.getElementById('game-over-screen').classList.add('active');
+}
+
+// ==================== RESTART ====================
+function restartGame() {
+  document.getElementById('victory-screen').classList.remove('active');
+  document.getElementById('game-over-screen').classList.remove('active');
+
+  initState();
+  particles = [];
+
+  document.getElementById('boss-sprite').textContent = '🐉';
+  document.getElementById('hero-sprite').textContent = '🧙';
+  document.getElementById('hero-sprite').style.animation = '';
+
+  // Reset HP bars visually
+  document.getElementById('boss-hp-fill').style.width = '100%';
+  document.getElementById('hero-hp-fill').style.width = '100%';
+  document.getElementById('hero-mp-fill').style.width = '100%';
+
+  updateHUD();
+
+  msgQueue = [];
+  clearInterval(typingInterval);
+
+  setTimeout(() => {
+    showMessage(`魔王：『哼哼……勇者，你终于来了！\n今日便是你的死期！』`);
+  }, 300);
+}
+
+// ==================== INIT ====================
+function init() {
+  createStars();
+  initState();
+  updateHUD();
+  tickParticles();
+
+  setTimeout(() => {
+    showMessage(`★ 魔王决战开始！\n魔王：『勇者！终于等到你送死来了！』`);
+  }, 500);
+}
+
+init();
+</script>
+</body>
+</html>
