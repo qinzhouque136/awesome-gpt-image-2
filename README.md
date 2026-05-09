@@ -2,12 +2,6 @@
 
 <h3 align="center">Prompt as Code | GPT-Image2 工业级提示词引擎与模板库</h3>
 
-<p align="center">
-  <a href="https://github.com/canghe/awesome-gpt-image-2"><img src="https://img.shields.io/github/stars/canghe/awesome-gpt-image-2?style=flat-square&color=rgb(25%2C%20121%2C%20255)" alt="Stars"></a>
-  <a href="https://github.com/canghe/awesome-gpt-image-2"><img src="https://img.shields.io/github/forks/canghe/awesome-gpt-image-2?style=flat-square&color=green" alt="Forks"></a>
-  <a href="https://github.com/canghe/awesome-gpt-image-2"><img src="https://img.shields.io/badge/Cases-367-blueviolet?style=flat-square" alt="Cases"></a>
-  <a href="https://github.com/canghe/awesome-gpt-image-2"><img src="https://img.shields.io/badge/100%25-Original_AI_Rewritten-green?style=flat-square" alt="Original"></a>
-</p>
 
 > 不定期更新最新的玩法，欢迎star。
 > 本项目由 [词元 API](https://ciyuan.today/) 提供赞助支持。词元 API 是一个 AI 聚合平台，可以高性价比使用 GPT Image 2。
@@ -211,7 +205,6 @@ GPT-Image2 全量开放后，AI 画图从“能不能出图”变成了“能不
 
 ## Star 趋势图
 
-[![Star History Chart](https://api.star-history.com/svg?repos=freestylefly/awesome-gpt-image-2&type=Date)](https://star-history.com/#canghe/awesome-gpt-image-2&Date)
 
 ## 公众号
 
